@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1419">
+<title>Boeing 737-800 NG — Lower Overhead Panel</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ui-bg: #0f1419;
+    --ui-line: #304152;
+    --ui-blue: #7ab3ef;
+    --bl: 0;
+    --ambient: 1;
+    --lg-fill: #efeee8;
+    --lg-sub: #d7d9d4;
+    --lg-filter: none;
+    --hw-shade: 0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--ui-bg);
+    color: #e6ecf1;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+  body {
+    padding: max(10px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  body.embed { padding: 0; }
+  body.embed .testbar { display: none; }
+
+  .testbar {
+    width: min(98%, 1900px);
+    margin: 0 auto 14px;
+    padding: 9px 12px;
+    background: linear-gradient(180deg, #1e2a35, #151f28);
+    border: 1px solid var(--ui-line);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  .tb-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tb-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #e2ebf2;
+  }
+  .tb-sub {
+    font-size: 11px;
+    color: #8fa3b4;
+  }
+  .tb-toggle { margin-left: auto; }
+  .tb-body {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .tb-body[hidden] { display: none; }
+  .btn {
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 1px solid #3d5164;
+    border-radius: 6px;
+    background: linear-gradient(#263544, #1b2733);
+    color: #d7e3ee;
+    font: 700 11px/1 inherit;
+    letter-spacing: .06em;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.active {
+    border-color: var(--ui-blue);
+    background: linear-gradient(#315170, #223b54);
+    color: #f3f9ff;
+  }
+  .btn.warn { border-color: #6b583e; color: #f0dfbe; }
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--ui-line);
+    border-radius: 6px;
+    background: #121a22;
+  }
+  .slider-wrap label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: #adc0cf;
+  }
+  .slider-wrap input {
+    width: 118px;
+    accent-color: var(--ui-blue);
+  }
+  .slider-val {
+    width: 34px;
+    font-size: 11px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: #dde8f1;
+  }
+  .readout {
+    flex: 1 1 220px;
+    min-width: 190px;
+    padding: 7px 10px;
+    border: 1px solid var(--ui-line);
+    border-radius: 6px;
+    background: #0b1218;
+    color: #9ec4e8;
+    font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .panel-wrap {
+    width: 100%;
+    padding: 0 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #panelSvg {
+    display: block;
+    width: 100%;
+    max-width: 2120px;
+    height: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #panelSvg text {
+    font-family: "DIN Alternate", "Bahnschrift", "Franklin Gothic Medium", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+  }
+  .lg-head { font-size: 21px; font-weight: 700; letter-spacing: 1.3px; fill: var(--lg-fill); }
+  .lg-sub  { font-size: 16px; font-weight: 700; letter-spacing: 1.0px; fill: var(--lg-fill); }
+  .lg-sm   { font-size: 14px; font-weight: 700; letter-spacing: 0.9px; fill: var(--lg-fill); }
+  .lg-xs   { font-size: 12.5px; font-weight: 700; letter-spacing: 0.6px; fill: var(--lg-sub); }
+  .lg-num  { font-size: 22px; font-weight: 700; fill: var(--lg-fill); }
+  .lg-line { stroke: var(--lg-sub); stroke-width: 1.5; fill: none; opacity: .85; pointer-events: none; }
+  .lg-layer { filter: var(--lg-filter); }
+
+  .ambient-shade {
+    fill: #070d12;
+    opacity: calc(1 - var(--ambient));
+    pointer-events: none;
+    transition: opacity .22s ease;
+  }
+  .hw-dim {
+    fill: #070d12;
+    opacity: var(--hw-shade);
+    pointer-events: none;
+    transition: opacity .22s ease;
+  }
+
+  .ctrl {
+    cursor: pointer;
+    outline: none;
+    touch-action: none;
+  }
+  .hit {
+    fill: transparent;
+    pointer-events: all;
+  }
+  .lbl-hit {
+    fill: transparent;
+    pointer-events: all;
+    cursor: pointer;
+  }
+  .ctrl:focus-visible .focus-ring { opacity: 1; }
+  .focus-ring {
+    fill: none;
+    stroke: #8cc4ff;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 4;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Switch lever visibility by discrete state */
+  .lv { display: none; pointer-events: none; }
+  .pos-up     .lv-up     { display: inline; }
+  .pos-mid    .lv-mid    { display: inline; }
+  .pos-down   .lv-down   { display: inline; }
+  .pos-left   .lv-left   { display: inline; }
+  .pos-center .lv-center { display: inline; }
+  .pos-right  .lv-right  { display: inline; }
+
+  @media (max-width: 640px) {
+    .tb-sub { display: none; }
+    .slider-wrap { flex: 1 1 170px; }
+    .slider-wrap input { flex: 1; min-width: 70px; }
+    .readout { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+  <section class="testbar" id="testbar" aria-label="Panel test controls">
+    <div class="tb-head">
+      <span class="tb-title">737-800 NG · Lower Overhead (P5-13)</span>
+      <span class="tb-sub">Interactive standalone test &amp; bridge contract</span>
+      <button class="btn tb-toggle" id="collapseBtn" type="button" aria-expanded="true">COLLAPSE</button>
+    </div>
+    <div class="tb-body" id="tbBody">
+      <button class="btn active" id="dayBtn" type="button">DAY</button>
+      <button class="btn" id="duskBtn" type="button">DUSK</button>
+      <button class="btn" id="nightBtn" type="button">NIGHT</button>
+      <div class="slider-wrap">
+        <label for="blSlider">BACKLIGHT</label>
+        <input id="blSlider" type="range" min="0" max="100" value="0" step="1">
+        <span class="slider-val" id="blVal">0%</span>
+      </div>
+      <button class="btn" id="soundBtn" type="button" aria-pressed="false">SOUND OFF</button>
+      <button class="btn warn" id="resetBtn" type="button">RESET PANEL</button>
+      <output class="readout" id="readout">READY · 16 controls · tap or drag any switch</output>
+    </div>
+  </section>
+
+  <main class="panel-wrap">
+    <svg id="panelSvg" viewBox="0 0 2120 440" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Boeing 737-800 NG lower overhead panel">
+      <defs>
+        <!-- Painted Boeing RAL 7011 Iron Grey surface gradients -->
+        <linearGradient id="rimGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9ca4a8"/>
+          <stop offset=".25" stop-color="#60696e"/>
+          <stop offset=".75" stop-color="#353c41"/>
+          <stop offset="1" stop-color="#141a1e"/>
+        </linearGradient>
+        <linearGradient id="chassisGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5d666b"/>
+          <stop offset=".5" stop-color="#535c60"/>
+          <stop offset="1" stop-color="#454d52"/>
+        </linearGradient>
+        <linearGradient id="plateGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#656e72"/>
+          <stop offset=".08" stop-color="#5a6367"/>
+          <stop offset=".9" stop-color="#51595e"/>
+          <stop offset="1" stop-color="#474f53"/>
+        </linearGradient>
+
+        <!-- Lightweight matte painted metal grain (zero GPU blur cost) -->
+        <pattern id="matteGrain" width="6" height="6" patternUnits="userSpaceOnUse">
+          <rect width="1" height="1" x="0" y="0" fill="#fff" fill-opacity=".035"/>
+          <rect width="1" height="1" x="3" y="1" fill="#000" fill-opacity=".055"/>
+          <rect width="1" height="1" x="1" y="4" fill="#fff" fill-opacity=".025"/>
+          <rect width="1" height="1" x="4" y="4" fill="#000" fill-opacity=".045"/>
+          <rect width="1" height="1" x="2" y="2" fill="#000" fill-opacity=".03"/>
+        </pattern>
+
+        <!-- Chrome/Stainless metallic gradients -->
+        <linearGradient id="chromeH" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#1e2428"/>
+          <stop offset=".18" stop-color="#879196"/>
+          <stop offset=".38" stop-color="#f5f7f8"/>
+          <stop offset=".55" stop-color="#bdc5c9"/>
+          <stop offset=".78" stop-color="#586167"/>
+          <stop offset=".92" stop-color="#ced5d8"/>
+          <stop offset="1" stop-color="#22282c"/>
+        </linearGradient>
+        <linearGradient id="chromeV" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1e2428"/>
+          <stop offset=".2" stop-color="#96a0a5"/>
+          <stop offset=".4" stop-color="#f4f6f7"/>
+          <stop offset=".58" stop-color="#b4bcc1"/>
+          <stop offset=".8" stop-color="#4e575c"/>
+          <stop offset="1" stop-color="#20262a"/>
+        </linearGradient>
+        <radialGradient id="chromeCap" cx="35%" cy="32%" r="72%">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".32" stop-color="#d2d7da"/>
+          <stop offset=".68" stop-color="#697378"/>
+          <stop offset="1" stop-color="#20262a"/>
+        </radialGradient>
+        <radialGradient id="nutGrad" cx="34%" cy="28%" r="75%">
+          <stop offset="0" stop-color="#e9ecee"/>
+          <stop offset=".28" stop-color="#a6afb3"/>
+          <stop offset=".58" stop-color="#545d62"/>
+          <stop offset=".82" stop-color="#909aa0"/>
+          <stop offset="1" stop-color="#2a3136"/>
+        </radialGradient>
+        <radialGradient id="recessGrad" cx="38%" cy="35%" r="75%">
+          <stop offset="0" stop-color="#262d32"/>
+          <stop offset=".6" stop-color="#11161a"/>
+          <stop offset="1" stop-color="#070a0d"/>
+        </radialGradient>
+        <radialGradient id="creamKnobGrad" cx="36%" cy="30%" r="72%">
+          <stop offset="0" stop-color="#faf9f2"/>
+          <stop offset=".48" stop-color="#e4e1d7"/>
+          <stop offset=".82" stop-color="#c6c3b9"/>
+          <stop offset="1" stop-color="#a7a49a"/>
+        </radialGradient>
+        <linearGradient id="ridgeGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#cbc8be"/>
+          <stop offset=".32" stop-color="#fcfbf5"/>
+          <stop offset=".68" stop-color="#e8e5dc"/>
+          <stop offset="1" stop-color="#b5b2a8"/>
+        </linearGradient>
+
+        <!-- Reusable static hardware parts (local origin 0,0) -->
+        <g id="sw-nut">
+          <ellipse cx="2" cy="5" rx="28" ry="27" fill="#0d1216" opacity=".6"/>
+          <polygon points="24,0 12,20.8 -12,20.8 -24,0 -12,-20.8 12,-20.8" fill="url(#nutGrad)" stroke="#1b2226" stroke-width="1.6"/>
+          <circle cx="0" cy="0" r="18.5" fill="url(#recessGrad)" stroke="#1a2125" stroke-width="1.4"/>
+          <circle cx="0" cy="0" r="14.5" fill="none" stroke="#cfd5d7" stroke-opacity=".28" stroke-width="1.4"/>
+          <circle cx="0" cy="0" r="10.5" fill="#181e22" stroke="#7c868b" stroke-width="1.2"/>
+        </g>
+
+        <!-- Straight vertical 3D perspective bat-handle levers -->
+        <g id="lv-up">
+          <path d="M-4,4 L7,4 L10,-40 Q10,-52 2,-52 Q-4,-52 -4,-40 Z" fill="#080c10" opacity=".48" transform="translate(4,-1)"/>
+          <path d="M-5.5,2 L5.5,2 L9.5,-39 Q9.5,-54 0,-54 Q-9.5,-54 -9.5,-39 Z" fill="url(#chromeH)" stroke="#1e2428" stroke-width="1.2"/>
+          <ellipse cx="0" cy="-42" rx="8.6" ry="7.2" fill="url(#chromeCap)" stroke="#2a3236" stroke-width=".9"/>
+          <ellipse cx="-2.2" cy="-44.2" rx="3.2" ry="2.2" fill="#fff" opacity=".62"/>
+        </g>
+        <g id="lv-mid">
+          <circle cx="2" cy="3" r="12" fill="#080c10" opacity=".52"/>
+          <circle cx="0" cy="0" r="11" fill="url(#chromeCap)" stroke="#1e2428" stroke-width="1.3"/>
+          <circle cx="0" cy="0" r="7.5" fill="none" stroke="#eef1f2" stroke-opacity=".35" stroke-width="1"/>
+          <ellipse cx="-2.8" cy="-3.2" rx="3.6" ry="2.4" fill="#fff" opacity=".6"/>
+        </g>
+        <g id="lv-down">
+          <path d="M-4,-3 L7,-3 L10,41 Q10,55 2,55 Q-4,55 -4,41 Z" fill="#080c10" opacity=".52" transform="translate(4,3)"/>
+          <path d="M-5.5,-2 L5.5,-2 L9.5,39 Q9.5,54 0,54 Q-9.5,54 -9.5,39 Z" fill="url(#chromeH)" stroke="#1e2428" stroke-width="1.2"/>
+          <ellipse cx="0" cy="42" rx="8.6" ry="7.2" fill="url(#chromeCap)" stroke="#2a3236" stroke-width=".9"/>
+          <ellipse cx="-2.2" cy="40.5" rx="3.2" ry="2" fill="#fff" opacity=".55"/>
+        </g>
+
+        <!-- Straight horizontal levers for IGN selector -->
+        <g id="lv-left">
+          <path d="M3,-3 L3,8 L-41,11 Q-52,11 -52,3 Q-52,-4 -41,-4 Z" fill="#080c10" opacity=".48" transform="translate(2,4)"/>
+          <path d="M2,-5.2 L2,5.2 L-38,9 Q-51,9 -51,0 Q-51,-9 -38,-9 Z" fill="url(#chromeV)" stroke="#1e2428" stroke-width="1.2"/>
+          <ellipse cx="-41" cy="0" rx="6.8" ry="8.2" fill="url(#chromeCap)" stroke="#2a3236" stroke-width=".9"/>
+          <ellipse cx="-43" cy="-2.2" rx="2.2" ry="3" fill="#fff" opacity=".6"/>
+        </g>
+        <g id="lv-center">
+          <circle cx="2" cy="3" r="12" fill="#080c10" opacity=".52"/>
+          <circle cx="0" cy="0" r="10.8" fill="url(#chromeCap)" stroke="#1e2428" stroke-width="1.3"/>
+          <ellipse cx="-2.6" cy="-3" rx="3.4" ry="2.2" fill="#fff" opacity=".6"/>
+        </g>
+        <g id="lv-right">
+          <path d="M-3,-3 L-3,8 L41,11 Q52,11 52,3 Q52,-4 41,-4 Z" fill="#080c10" opacity=".48" transform="translate(2,4)"/>
+          <path d="M-2,-5.2 L-2,5.2 L38,9 Q51,9 51,0 Q51,-9 38,-9 Z" fill="url(#chromeV)" stroke="#1e2428" stroke-width="1.2"/>
+          <ellipse cx="41" cy="0" rx="6.8" ry="8.2" fill="url(#chromeCap)" stroke="#2a3236" stroke-width=".9"/>
+          <ellipse cx="39.5" cy="-2.2" rx="2.2" ry="3" fill="#fff" opacity=".58"/>
+        </g>
+
+        <!-- Circular fluted white Boeing 737-800 NG Engine Start knob (max radius 39px < 44px recess) -->
+        <g id="knob-body">
+          <path d="M0,-38.8 C3.6,-38.8 5.2,-35.8 8.8,-34.8 C12.4,-33.8 15.6,-36.2 18.8,-34.2 C22,-32.2 21.8,-28.5 24.4,-25.9 C27,-23.3 30.8,-23.5 32.8,-20.3 C34.8,-17.1 32.4,-13.8 33.4,-10.2 C34.4,-6.6 37.6,-5.1 37.6,-1.5 C37.6,2.1 34.4,3.6 33.4,7.2 C32.4,10.8 34.8,14.1 32.8,17.3 C30.8,20.5 27,20.3 24.4,22.9 C21.8,25.5 22,29.2 18.8,31.2 C15.6,33.2 12.4,30.8 8.8,31.8 C5.2,32.8 3.6,36 0,36 C-3.6,36 -5.2,32.8 -8.8,31.8 C-12.4,30.8 -15.6,33.2 -18.8,31.2 C-22,29.2 -21.8,25.5 -24.4,22.9 C-27,20.3 -30.8,20.5 -32.8,17.3 C-34.8,14.1 -32.4,10.8 -33.4,7.2 C-34.4,3.6 -37.6,2.1 -37.6,-1.5 C-37.6,-5.1 -34.4,-6.6 -33.4,-10.2 C-32.4,-13.8 -34.8,-17.1 -32.8,-20.3 C-30.8,-23.5 -27,-23.3 -24.4,-25.9 C-21.8,-28.5 -22,-32.2 -18.8,-34.2 C-15.6,-36.2 -12.4,-33.8 -8.8,-34.8 C-5.2,-35.8 -3.6,-38.8 0,-38.8 Z" fill="url(#creamKnobGrad)" stroke="#5b5f5d" stroke-width="1.4"/>
+          <circle cx="0" cy="-1.2" r="28" fill="none" stroke="#b6b3a9" stroke-opacity=".55" stroke-width="1"/>
+          <path d="M-8,-33 Q0,-39 8,-33 L10.5,28 Q10.5,33 0,33 Q-10.5,33 -10.5,28 Z" fill="url(#ridgeGrad)" stroke="#aba89e" stroke-width="1"/>
+          <rect x="-2.4" y="-33" width="4.8" height="28" rx="1.4" fill="#1f2528"/>
+          <rect x="-.9" y="-31" width="1.8" height="24" rx=".7" fill="#ecebe4" opacity=".45"/>
+        </g>
+
+        <!-- DZUS / Phillips screw -->
+        <g id="dzus-screw">
+          <circle r="10.5" fill="#1e2529" stroke="#8f999d" stroke-width="1.4"/>
+          <circle r="7.2" fill="url(#nutGrad)"/>
+          <path d="M-4.6,0 H4.6 M0,-4.6 V4.6" stroke="#1f2529" stroke-width="1.9" stroke-linecap="round"/>
+        </g>
+      </defs>
+
+      <!-- LAYER 1: Authentic P5-13 lower chassis contour & raised lightplates -->
+      <path d="M28,8 H2092 Q2112,8 2112,28 V336 Q2112,356 2092,364 L1986,414 Q1970,422 1948,422 H172 Q150,422 134,414 L28,364 Q8,356 8,336 V28 Q8,8 28,8 Z" fill="#0d1216" stroke="#06090c" stroke-width="4"/>
+      <path d="M29,14 H2091 Q2106,14 2106,29 V334 Q2106,350 2089,357 L1983,407 Q1967,415 1948,415 H172 Q153,415 137,407 L31,357 Q14,350 14,334 V29 Q14,14 29,14 Z" fill="url(#rimGrad)"/>
+      <path d="M35,22 H2085 Q2098,22 2098,35 V330 Q2098,344 2083,350 L1976,400 Q1962,407 1947,407 H173 Q158,407 144,400 L37,350 Q22,344 22,330 V35 Q22,22 35,22 Z" fill="url(#chassisGrad)" stroke="#242c31" stroke-width="2"/>
+
+      <!-- Raised lightplate -->
+      <path d="M44,34 H2076 V330 Q2076,341 2063,347 L1966,391 Q1956,395 1944,395 H176 Q164,395 154,391 L57,347 Q44,341 44,330 Z" fill="url(#plateGrad)" stroke="#889296" stroke-opacity=".42" stroke-width="1.6"/>
+      <path d="M44,34 H2076 V330 Q2076,341 2063,347 L1966,391 Q1956,395 1944,395 H176 Q164,395 154,391 L57,347 Q44,341 44,330 Z" fill="url(#matteGrain)"/>
+
+      <!-- Primary vertical panel grooves separating the 4 sections -->
+      <g fill="none">
+        <path d="M520,35 V393 M1008,35 V393 M1594,35 V393" stroke="#1e252a" stroke-width="4.5"/>
+        <path d="M517,35 V393 M1005,35 V393 M1591,35 V393" stroke="#adb5b8" stroke-opacity=".35" stroke-width="1"/>
+        <path d="M523,35 V393 M1011,35 V393 M1597,35 V393" stroke="#adb5b8" stroke-opacity=".22" stroke-width="1"/>
+      </g>
+
+      <!-- LAYER 2: Ambient surface dimming UNDER backlit legends so warm white text glows cleanly at night -->
+      <path class="ambient-shade" d="M22,22 H2098 V335 Q2098,346 2083,352 L1976,401 Q1962,407 1947,407 H173 Q158,407 144,401 L37,352 Q22,346 22,335 Z"/>
+
+      <!-- LAYER 3: Static silkscreen legends (100% visible even without JavaScript) -->
+      <g id="legendLayer" class="lg-layer">
+        <!-- Section 1: LANDING -->
+        <text x="282" y="68" class="lg-head" text-anchor="middle">LANDING</text>
+        <path d="M88,78 H476" class="lg-line"/>
+        <text x="172" y="104" class="lg-sub" text-anchor="middle">RETRACTABLE</text>
+        <path d="M86,112 H258" class="lg-line"/>
+        <text x="392" y="104" class="lg-sub" text-anchor="middle">FIXED</text>
+        <path d="M312,112 H472" class="lg-line"/>
+
+        <text x="120" y="136" class="lg-sm" text-anchor="middle">L</text>
+        <text x="224" y="136" class="lg-sm" text-anchor="middle">R</text>
+        <text x="340" y="136" class="lg-sm" text-anchor="middle">L</text>
+        <text x="444" y="136" class="lg-sm" text-anchor="middle">R</text>
+
+        <text x="172" y="170" class="lg-xs" text-anchor="middle">RETRACT</text>
+        <path d="M138,166 H120 V177 M206,166 H224 V177" class="lg-line"/>
+        <text x="172" y="257" class="lg-xs" text-anchor="middle">EXTEND</text>
+        <path d="M148,252 H144 M196,252 H200" class="lg-line"/>
+        <text x="120" y="346" class="lg-xs" text-anchor="middle">ON</text>
+        <text x="224" y="346" class="lg-xs" text-anchor="middle">ON</text>
+
+        <text x="340" y="170" class="lg-xs" text-anchor="middle">OFF</text>
+        <text x="340" y="346" class="lg-xs" text-anchor="middle">ON</text>
+        <text x="444" y="170" class="lg-xs" text-anchor="middle">OFF</text>
+        <text x="444" y="346" class="lg-xs" text-anchor="middle">ON</text>
+
+        <!-- Section 2: RUNWAY TURNOFF, TAXI, APU -->
+        <text x="644" y="68" class="lg-head" text-anchor="middle">RUNWAY TURNOFF</text>
+        <path d="M554,78 H734" class="lg-line"/>
+        <text x="592" y="136" class="lg-sm" text-anchor="middle">L</text>
+        <text x="696" y="136" class="lg-sm" text-anchor="middle">R</text>
+        <text x="592" y="170" class="lg-xs" text-anchor="middle">OFF</text>
+        <text x="592" y="346" class="lg-xs" text-anchor="middle">ON</text>
+        <text x="696" y="170" class="lg-xs" text-anchor="middle">OFF</text>
+        <text x="696" y="346" class="lg-xs" text-anchor="middle">ON</text>
+
+        <path d="M758,86 V362" class="lg-line" opacity=".55"/>
+
+        <text x="816" y="68" class="lg-head" text-anchor="middle">TAXI</text>
+        <path d="M780,78 H852" class="lg-line"/>
+        <text x="816" y="170" class="lg-xs" text-anchor="middle">OFF</text>
+        <text x="816" y="346" class="lg-xs" text-anchor="middle">ON</text>
+
+        <path d="M872,86 V362" class="lg-line" opacity=".55"/>
+
+        <text x="930" y="68" class="lg-head" text-anchor="middle">APU</text>
+        <path d="M896,78 H964" class="lg-line"/>
+        <text x="930" y="170" class="lg-xs" text-anchor="middle">OFF</text>
+        <text x="976" y="256" class="lg-xs" text-anchor="middle">ON</text>
+        <path d="M956,252 H963" class="lg-line"/>
+        <text x="930" y="346" class="lg-xs" text-anchor="middle">START</text>
+
+        <!-- Section 3: ENGINE START & IGNITION -->
+        <text x="1301" y="68" class="lg-head" text-anchor="middle">ENGINE START</text>
+        <path d="M1054,78 H1548" class="lg-line"/>
+
+        <!-- Engine 1 radial detent ticks & properly placed arc labels -->
+        <g>
+          <path d="M1079.9,217.5 L1071.2,210.7" class="lg-line"/>
+          <path d="M1124,196 L1124,185" class="lg-line"/>
+          <path d="M1168.1,217.5 L1176.8,210.7" class="lg-line"/>
+          <path d="M1179.7,257.8 L1190.6,259.0" class="lg-line"/>
+          <text x="1066" y="209" class="lg-sm" text-anchor="end">GRD</text>
+          <text x="1124" y="176" class="lg-sm" text-anchor="middle">OFF</text>
+          <text x="1181" y="209" class="lg-sm" text-anchor="start">CONT</text>
+          <text x="1196" y="264" class="lg-sm" text-anchor="start">FLT</text>
+          <text x="1124" y="346" class="lg-num" text-anchor="middle">1</text>
+        </g>
+
+        <!-- IGNITION selector legends -->
+        <text x="1301" y="172" class="lg-sm" text-anchor="middle">IGN</text>
+        <text x="1301" y="208" class="lg-xs" text-anchor="middle">BOTH</text>
+        <path d="M1301,214 V224" class="lg-line"/>
+        <text x="1256" y="256" class="lg-xs" text-anchor="end">L</text>
+        <path d="M1262,252 H1270" class="lg-line"/>
+        <text x="1346" y="256" class="lg-xs" text-anchor="start">R</text>
+        <path d="M1332,252 H1340" class="lg-line"/>
+
+        <!-- Engine 2 radial detent ticks & properly placed arc labels -->
+        <g>
+          <path d="M1423.9,217.5 L1415.2,210.7" class="lg-line"/>
+          <path d="M1468,196 L1468,185" class="lg-line"/>
+          <path d="M1512.1,217.5 L1520.8,210.7" class="lg-line"/>
+          <path d="M1523.7,257.8 L1534.6,259.0" class="lg-line"/>
+          <text x="1410" y="209" class="lg-sm" text-anchor="end">GRD</text>
+          <text x="1468" y="176" class="lg-sm" text-anchor="middle">OFF</text>
+          <text x="1525" y="209" class="lg-sm" text-anchor="start">CONT</text>
+          <text x="1540" y="264" class="lg-sm" text-anchor="start">FLT</text>
+          <text x="1468" y="346" class="lg-num" text-anchor="middle">2</text>
+        </g>
+
+        <!-- Section 4: EXTERIOR LIGHTS (right) -->
+        <text x="1664" y="96" class="lg-sub" text-anchor="middle">LOGO</text>
+        <text x="1664" y="170" class="lg-xs" text-anchor="middle">OFF</text>
+        <text x="1664" y="346" class="lg-xs" text-anchor="middle">ON</text>
+
+        <text x="1750" y="96" class="lg-sub" text-anchor="middle">POSITION</text>
+        <text x="1750" y="154" class="lg-xs" text-anchor="middle">STROBE &amp;</text>
+        <text x="1750" y="169" class="lg-xs" text-anchor="middle">STEADY</text>
+        <text x="1794" y="256" class="lg-xs" text-anchor="middle">OFF</text>
+        <path d="M1776,252 H1781" class="lg-line"/>
+        <text x="1750" y="346" class="lg-xs" text-anchor="middle">STEADY</text>
+
+        <text x="1836" y="79" class="lg-sub" text-anchor="middle">ANTI</text>
+        <text x="1836" y="97" class="lg-sub" text-anchor="middle">COLLISION</text>
+        <text x="1836" y="170" class="lg-xs" text-anchor="middle">OFF</text>
+        <text x="1836" y="346" class="lg-xs" text-anchor="middle">ON</text>
+
+        <text x="1922" y="96" class="lg-sub" text-anchor="middle">WING</text>
+        <text x="1922" y="170" class="lg-xs" text-anchor="middle">OFF</text>
+        <text x="1922" y="346" class="lg-xs" text-anchor="middle">ON</text>
+
+        <text x="2008" y="79" class="lg-sub" text-anchor="middle">WHEEL</text>
+        <text x="2008" y="97" class="lg-sub" text-anchor="middle">WELL</text>
+        <text x="2008" y="170" class="lg-xs" text-anchor="middle">OFF</text>
+        <text x="2008" y="346" class="lg-xs" text-anchor="middle">ON</text>
+      </g>
+
+      <!-- LAYER 4: All 16 interactive hardware controls (statically rendered in HTML) -->
+      <g id="hardwareLayer">
+        <!-- 1. LANDING RET L -->
+        <g class="ctrl pos-up" data-id="landing_ret_l" data-type="v3" transform="translate(120 252)" tabindex="0" role="slider" aria-label="Left retractable landing light" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0">
+          <rect class="hit" x="-44" y="-110" width="88" height="220" rx="14"/>
+          <rect class="focus-ring" x="-40" y="-104" width="80" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <g transform="scale(1.1)">
+            <use href="#lv-up" class="lv lv-up"/>
+            <use href="#lv-mid" class="lv lv-mid"/>
+            <use href="#lv-down" class="lv lv-down"/>
+          </g>
+        </g>
+
+        <!-- 2. LANDING RET R -->
+        <g class="ctrl pos-up" data-id="landing_ret_r" data-type="v3" transform="translate(224 252)" tabindex="0" role="slider" aria-label="Right retractable landing light" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0">
+          <rect class="hit" x="-44" y="-110" width="88" height="220" rx="14"/>
+          <rect class="focus-ring" x="-40" y="-104" width="80" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <g transform="scale(1.1)">
+            <use href="#lv-up" class="lv lv-up"/>
+            <use href="#lv-mid" class="lv lv-mid"/>
+            <use href="#lv-down" class="lv lv-down"/>
+          </g>
+        </g>
+
+        <!-- 3. LANDING FIX L -->
+        <g class="ctrl pos-up" data-id="landing_fix_l" data-type="v2" transform="translate(340 252)" tabindex="0" role="switch" aria-label="Left fixed landing light" aria-checked="false">
+          <rect class="hit" x="-44" y="-110" width="88" height="220" rx="14"/>
+          <rect class="focus-ring" x="-40" y="-104" width="80" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <g transform="scale(1.1)">
+            <use href="#lv-up" class="lv lv-up"/>
+            <use href="#lv-down" class="lv lv-down"/>
+          </g>
+        </g>
+
+        <!-- 4. LANDING FIX R -->
+        <g class="ctrl pos-up" data-id="landing_fix_r" data-type="v2" transform="translate(444 252)" tabindex="0" role="switch" aria-label="Right fixed landing light" aria-checked="false">
+          <rect class="hit" x="-44" y="-110" width="88" height="220" rx="14"/>
+          <rect class="focus-ring" x="-40" y="-104" width="80" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <g transform="scale(1.1)">
+            <use href="#lv-up" class="lv lv-up"/>
+            <use href="#lv-down" class="lv lv-down"/>
+          </g>
+        </g>
+
+        <!-- 5. RUNWAY TURNOFF L -->
+        <g class="ctrl pos-up" data-id="rwy_turnoff_l" data-type="v2" transform="translate(592 252)" tabindex="0" role="switch" aria-label="Left runway turnoff light" aria-checked="false">
+          <rect class="hit" x="-44" y="-110" width="88" height="220" rx="14"/>
+          <rect class="focus-ring" x="-40" y="-104" width="80" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <use href="#lv-up" class="lv lv-up"/>
+          <use href="#lv-down" class="lv lv-down"/>
+        </g>
+
+        <!-- 6. RUNWAY TURNOFF R -->
+        <g class="ctrl pos-up" data-id="rwy_turnoff_r" data-type="v2" transform="translate(696 252)" tabindex="0" role="switch" aria-label="Right runway turnoff light" aria-checked="false">
+          <rect class="hit" x="-44" y="-110" width="88" height="220" rx="14"/>
+          <rect class="focus-ring" x="-40" y="-104" width="80" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <use href="#lv-up" class="lv lv-up"/>
+          <use href="#lv-down" class="lv lv-down"/>
+        </g>
+
+        <!-- 7. TAXI -->
+        <g class="ctrl pos-up" data-id="taxi_light" data-type="v2" transform="translate(816 252)" tabindex="0" role="switch" aria-label="Taxi light" aria-checked="false">
+          <rect class="hit" x="-44" y="-110" width="88" height="220" rx="14"/>
+          <rect class="focus-ring" x="-40" y="-104" width="80" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <use href="#lv-up" class="lv lv-up"/>
+          <use href="#lv-down" class="lv lv-down"/>
+        </g>
+
+        <!-- 8. APU START (momentary spring-back from START to ON) -->
+        <g class="ctrl pos-up" data-id="apu_start" data-type="apu" transform="translate(930 252)" tabindex="0" role="slider" aria-label="APU selector OFF ON START" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0">
+          <rect class="hit" x="-44" y="-110" width="94" height="220" rx="14"/>
+          <rect class="focus-ring" x="-40" y="-104" width="80" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <use href="#lv-up" class="lv lv-up"/>
+          <use href="#lv-mid" class="lv lv-mid"/>
+          <use href="#lv-down" class="lv lv-down"/>
+        </g>
+
+        <!-- 9. ENGINE START 1 (circular fluted white knob, max radius 39 < 44 recess) -->
+        <g class="ctrl" data-id="eng1_start" data-type="rotary" data-cx="1124" data-cy="252" transform="translate(1124 252)" tabindex="0" role="slider" aria-label="Engine 1 start selector" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1">
+          <rect class="hit" x="-78" y="-88" width="156" height="168" rx="22"/>
+          <rect class="focus-ring" x="-64" y="-68" width="128" height="136" rx="18"/>
+          <ellipse cx="4" cy="10" rx="52" ry="52" fill="#080c10" opacity=".55"/>
+          <circle cx="0" cy="0" r="52" fill="url(#nutGrad)" stroke="#1a2126" stroke-width="2"/>
+          <circle cx="0" cy="0" r="44" fill="url(#recessGrad)" stroke="#232b30" stroke-width="1.6"/>
+          <g class="knob-rotor" transform="rotate(0)">
+            <use href="#knob-body"/>
+          </g>
+          <!-- Stationary directional highlight & drop shadow so light never rotates -->
+          <path d="M-34,-26 Q-22,-42 -2,-43" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".32" pointer-events="none"/>
+          <path d="M10,41 Q30,36 39,14" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" opacity=".38" pointer-events="none"/>
+          <!-- Direct click hit-zones over radial labels -->
+          <rect class="lbl-hit" data-target="0" x="-92" y="-58" width="42" height="28"/>
+          <rect class="lbl-hit" data-target="1" x="-26" y="-92" width="52" height="28"/>
+          <rect class="lbl-hit" data-target="2" x="50" y="-58" width="50" height="28"/>
+          <rect class="lbl-hit" data-target="3" x="62" y="-12" width="48" height="32"/>
+        </g>
+
+        <!-- 10. IGNITION SELECTOR (horizontal 3-pos) -->
+        <g class="ctrl pos-center" data-id="ign_select" data-type="h3" transform="translate(1301 252)" tabindex="0" role="slider" aria-label="Ignition selector L BOTH R" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">
+          <rect class="hit" x="-66" y="-58" width="132" height="116" rx="16"/>
+          <rect class="focus-ring" x="-62" y="-54" width="124" height="108" rx="14"/>
+          <use href="#sw-nut"/>
+          <use href="#lv-left" class="lv lv-left"/>
+          <use href="#lv-center" class="lv lv-center"/>
+          <use href="#lv-right" class="lv lv-right"/>
+        </g>
+
+        <!-- 11. ENGINE START 2 -->
+        <g class="ctrl" data-id="eng2_start" data-type="rotary" data-cx="1468" data-cy="252" transform="translate(1468 252)" tabindex="0" role="slider" aria-label="Engine 2 start selector" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1">
+          <rect class="hit" x="-78" y="-88" width="156" height="168" rx="22"/>
+          <rect class="focus-ring" x="-64" y="-68" width="128" height="136" rx="18"/>
+          <ellipse cx="4" cy="10" rx="52" ry="52" fill="#080c10" opacity=".55"/>
+          <circle cx="0" cy="0" r="52" fill="url(#nutGrad)" stroke="#1a2126" stroke-width="2"/>
+          <circle cx="0" cy="0" r="44" fill="url(#recessGrad)" stroke="#232b30" stroke-width="1.6"/>
+          <g class="knob-rotor" transform="rotate(0)">
+            <use href="#knob-body"/>
+          </g>
+          <path d="M-34,-26 Q-22,-42 -2,-43" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".32" pointer-events="none"/>
+          <path d="M10,41 Q30,36 39,14" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" opacity=".38" pointer-events="none"/>
+          <rect class="lbl-hit" data-target="0" x="-92" y="-58" width="42" height="28"/>
+          <rect class="lbl-hit" data-target="1" x="-26" y="-92" width="52" height="28"/>
+          <rect class="lbl-hit" data-target="2" x="50" y="-58" width="50" height="28"/>
+          <rect class="lbl-hit" data-target="3" x="62" y="-12" width="48" height="32"/>
+        </g>
+
+        <!-- 12. LOGO -->
+        <g class="ctrl pos-up" data-id="logo_light" data-type="v2" transform="translate(1664 252)" tabindex="0" role="switch" aria-label="Logo light" aria-checked="false">
+          <rect class="hit" x="-40" y="-110" width="80" height="220" rx="14"/>
+          <rect class="focus-ring" x="-36" y="-104" width="72" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <use href="#lv-up" class="lv lv-up"/>
+          <use href="#lv-down" class="lv lv-down"/>
+        </g>
+
+        <!-- 13. POSITION (STROBE & STEADY / OFF / STEADY) -->
+        <g class="ctrl pos-mid" data-id="position_light" data-type="v3" transform="translate(1750 252)" tabindex="0" role="slider" aria-label="Position lights STROBE and STEADY OFF STEADY" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1">
+          <rect class="hit" x="-40" y="-110" width="80" height="220" rx="14"/>
+          <rect class="focus-ring" x="-36" y="-104" width="72" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <use href="#lv-up" class="lv lv-up"/>
+          <use href="#lv-mid" class="lv lv-mid"/>
+          <use href="#lv-down" class="lv lv-down"/>
+        </g>
+
+        <!-- 14. ANTI COLLISION -->
+        <g class="ctrl pos-up" data-id="anticoll_light" data-type="v2" transform="translate(1836 252)" tabindex="0" role="switch" aria-label="Anti collision light" aria-checked="false">
+          <rect class="hit" x="-40" y="-110" width="80" height="220" rx="14"/>
+          <rect class="focus-ring" x="-36" y="-104" width="72" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <use href="#lv-up" class="lv lv-up"/>
+          <use href="#lv-down" class="lv lv-down"/>
+        </g>
+
+        <!-- 15. WING -->
+        <g class="ctrl pos-up" data-id="wing_light" data-type="v2" transform="translate(1922 252)" tabindex="0" role="switch" aria-label="Wing illumination light" aria-checked="false">
+          <rect class="hit" x="-40" y="-110" width="80" height="220" rx="14"/>
+          <rect class="focus-ring" x="-36" y="-104" width="72" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <use href="#lv-up" class="lv lv-up"/>
+          <use href="#lv-down" class="lv lv-down"/>
+        </g>
+
+        <!-- 16. WHEEL WELL (properly seated well inside x=2076 plate edge) -->
+        <g class="ctrl pos-up" data-id="wheel_well_light" data-type="v2" transform="translate(2008 252)" tabindex="0" role="switch" aria-label="Wheel well light" aria-checked="false">
+          <rect class="hit" x="-40" y="-110" width="80" height="220" rx="14"/>
+          <rect class="focus-ring" x="-36" y="-104" width="72" height="208" rx="12"/>
+          <use href="#sw-nut"/>
+          <use href="#lv-up" class="lv lv-up"/>
+          <use href="#lv-down" class="lv lv-down"/>
+        </g>
+      </g>
+
+      <!-- Subtle hardware darkening tint (never hides legends) -->
+      <path class="hw-dim" d="M22,22 H2098 V335 Q2098,346 2083,352 L1976,401 Q1962,407 1947,407 H173 Q158,407 144,401 L37,352 Q22,346 22,335 Z"/>
+
+      <!-- Corner DZUS fasteners -->
+      <g pointer-events="none">
+        <use href="#dzus-screw" transform="translate(36 38) rotate(22)"/>
+        <use href="#dzus-screw" transform="translate(2084 38) rotate(-31)"/>
+        <use href="#dzus-screw" transform="translate(36 322) rotate(48)"/>
+        <use href="#dzus-screw" transform="translate(2084 322) rotate(-17)"/>
+        <use href="#dzus-screw" transform="translate(520 52) rotate(12) scale(.82)"/>
+        <use href="#dzus-screw" transform="translate(1008 52) rotate(-42) scale(.82)"/>
+        <use href="#dzus-screw" transform="translate(1594 52) rotate(67) scale(.82)"/>
+        <use href="#dzus-screw" transform="translate(520 374) rotate(-25) scale(.82)"/>
+        <use href="#dzus-screw" transform="translate(1008 374) rotate(33) scale(.82)"/>
+        <use href="#dzus-screw" transform="translate(1594 374) rotate(-11) scale(.82)"/>
+      </g>
+    </svg>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  const SVG = document.getElementById('panelSvg');
+  const READOUT = document.getElementById('readout');
+  const blSlider = document.getElementById('blSlider');
+  const blVal = document.getElementById('blVal');
+
+  const ANGLES = [-52, 0, 52, 96];
+
+  const CONTROLS = [
+    { id: 'landing_ret_l',    type: 'v3',     def: 0, min: 0,  max: 2, names: ['RETRACT', 'EXTEND', 'ON'] },
+    { id: 'landing_ret_r',    type: 'v3',     def: 0, min: 0,  max: 2, names: ['RETRACT', 'EXTEND', 'ON'] },
+    { id: 'landing_fix_l',    type: 'v2',     def: 0, min: 0,  max: 1, names: ['OFF', 'ON'] },
+    { id: 'landing_fix_r',    type: 'v2',     def: 0, min: 0,  max: 1, names: ['OFF', 'ON'] },
+    { id: 'rwy_turnoff_l',    type: 'v2',     def: 0, min: 0,  max: 1, names: ['OFF', 'ON'] },
+    { id: 'rwy_turnoff_r',    type: 'v2',     def: 0, min: 0,  max: 1, names: ['OFF', 'ON'] },
+    { id: 'taxi_light',       type: 'v2',     def: 0, min: 0,  max: 1, names: ['OFF', 'ON'] },
+    { id: 'apu_start',        type: 'apu',    def: 0, min: 0,  max: 2, names: ['OFF', 'ON', 'START'] },
+    { id: 'eng1_start',       type: 'rotary', def: 1, min: 0,  max: 3, names: ['GRD', 'OFF', 'CONT', 'FLT'] },
+    { id: 'ign_select',       type: 'h3',     def: 0, min: -1, max: 1, names: { '-1': 'IGN L', '0': 'BOTH', '1': 'IGN R' } },
+    { id: 'eng2_start',       type: 'rotary', def: 1, min: 0,  max: 3, names: ['GRD', 'OFF', 'CONT', 'FLT'] },
+    { id: 'logo_light',       type: 'v2',     def: 0, min: 0,  max: 1, names: ['OFF', 'ON'] },
+    { id: 'position_light',   type: 'v3',     def: 1, min: 0,  max: 2, names: ['STROBE & STEADY', 'OFF', 'STEADY'] },
+    { id: 'anticoll_light',   type: 'v2',     def: 0, min: 0,  max: 1, names: ['OFF', 'ON'] },
+    { id: 'wing_light',       type: 'v2',     def: 0, min: 0,  max: 1, names: ['OFF', 'ON'] },
+    { id: 'wheel_well_light', type: 'v2',     def: 0, min: 0,  max: 1, names: ['OFF', 'ON'] }
+  ];
+
+  const DEF = new Map(CONTROLS.map(c => [c.id, c]));
+  const state = new Map(CONTROLS.map(c => [c.id, c.def]));
+  const els = new Map();
+  const knobAngles = new Map([['eng1_start', 0], ['eng2_start', 0]]);
+  const knobAnim = new Map();
+  const pointers = new Map();
+
+  let apuDownAt = 0;
+  let apuTimer = 0;
+  let soundOn = false;
+  let audioCtx = null;
+  let curMode = 'day';
+
+  document.querySelectorAll('#hardwareLayer [data-id]').forEach(el => {
+    els.set(el.getAttribute('data-id'), el);
+  });
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function labelOf(id, val) {
+    const c = DEF.get(id);
+    if (!c) return String(val);
+    return c.type === 'h3' ? (c.names[String(val)] ?? String(val)) : (c.names[val] ?? String(val));
+  }
+  function normalize(id, val) {
+    const c = DEF.get(id);
+    if (!c) return null;
+    const n = Math.round(Number(val));
+    if (!Number.isFinite(n)) return null;
+    return n >= c.min && n <= c.max ? n : null;
+  }
+
+  // Smooth RAF rotation directly on SVG transform attribute (immune to Safari fill-box bugs)
+  function animateKnob(id, targetDeg) {
+    const el = els.get(id);
+    if (!el) return;
+    const rotor = el.querySelector('.knob-rotor');
+    if (!rotor) return;
+    const prevRaf = knobAnim.get(id);
+    if (prevRaf) cancelAnimationFrame(prevRaf);
+    const startDeg = knobAngles.get(id) ?? 0;
+    const diff = targetDeg - startDeg;
+    if (Math.abs(diff) < 0.2) {
+      knobAngles.set(id, targetDeg);
+      rotor.setAttribute('transform', `rotate(${targetDeg})`);
+      return;
+    }
+    const startTime = performance.now();
+    const dur = 120;
+    function step(now) {
+      const t = clamp((now - startTime) / dur, 0, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const deg = startDeg + diff * ease;
+      knobAngles.set(id, deg);
+      rotor.setAttribute('transform', `rotate(${deg.toFixed(2)})`);
+      if (t < 1) {
+        knobAnim.set(id, requestAnimationFrame(step));
+      } else {
+        knobAnim.delete(id);
+      }
+    }
+    knobAnim.set(id, requestAnimationFrame(step));
+  }
+
+  function render(id) {
+    const c = DEF.get(id);
+    const el = els.get(id);
+    const v = state.get(id);
+    if (!c || !el) return;
+    el.setAttribute('aria-valuenow', String(v));
+    el.setAttribute('aria-valuetext', labelOf(id, v));
+    if (c.type === 'v2') {
+      el.setAttribute('aria-checked', String(v === 1));
+      el.classList.remove('pos-up', 'pos-down');
+      el.classList.add(v === 0 ? 'pos-up' : 'pos-down');
+    } else if (c.type === 'v3' || c.type === 'apu') {
+      el.classList.remove('pos-up', 'pos-mid', 'pos-down');
+      el.classList.add(v === 0 ? 'pos-up' : (v === 1 ? 'pos-mid' : 'pos-down'));
+    } else if (c.type === 'h3') {
+      el.classList.remove('pos-left', 'pos-center', 'pos-right');
+      el.classList.add(v === -1 ? 'pos-left' : (v === 0 ? 'pos-center' : 'pos-right'));
+    } else if (c.type === 'rotary') {
+      animateKnob(id, ANGLES[v]);
+    }
+  }
+
+  function postBridge(id, value) {
+    const msg = { source: 'SimulatorStation', type: 'control', id, value };
+    try {
+      if (window.SimulatorBridge && typeof window.SimulatorBridge.postMessage === 'function') {
+        window.SimulatorBridge.postMessage(JSON.stringify(msg));
+      }
+    } catch (_) {}
+    try {
+      const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.sim;
+      if (h && typeof h.postMessage === 'function') h.postMessage(msg);
+    } catch (_) {}
+  }
+
+  function commit(id, value, src, forward) {
+    const norm = normalize(id, value);
+    if (norm === null) return false;
+    const prev = state.get(id);
+    state.set(id, norm);
+    render(id);
+    READOUT.textContent = `${src} · ${id} → ${norm} (${labelOf(id, norm)})`;
+    if (forward && prev !== norm) {
+      playClick(DEF.get(id).type === 'rotary' ? 'rotary' : 'toggle');
+      postBridge(id, norm);
+    } else if (forward && id === 'apu_start' && norm === 2) {
+      playClick('toggle');
+      postBridge(id, norm);
+    }
+    return true;
+  }
+
+  // Public decoupled simulator contract
+  window.sendToSim = function(id, value) {
+    return commit(id, value, 'USER', true);
+  };
+  window.updateFromSim = function(id, value) {
+    if (!DEF.has(id)) return false;
+    if (id === 'apu_start') {
+      if (apuTimer) { clearTimeout(apuTimer); apuTimer = 0; }
+      apuDownAt = 0;
+    }
+    return commit(id, value, 'SIM', false);
+  };
+  window.getPanelState = function() {
+    return Object.fromEntries(CONTROLS.map(c => [c.id, state.get(c.id)]));
+  };
+  window.setPanelLighting = function(opts = {}) {
+    const mode = opts.mode === 'night' ? 'night' : 'day';
+    const bl = clamp(Number.isFinite(Number(opts.backlight)) ? Number(opts.backlight) : (mode === 'night' ? 0.9 : 0), 0, 1);
+    const ambient = clamp(Number.isFinite(Number(opts.ambient)) ? Number(opts.ambient) : 1, 0, 1);
+    curMode = mode;
+
+    const root = document.documentElement.style;
+    root.setProperty('--bl', bl.toFixed(3));
+    root.setProperty('--ambient', ambient.toFixed(3));
+    // Smooth warm-white Boeing engraving color without blurring
+    const r = Math.round(239 + (255 - 239) * bl);
+    const g = Math.round(238 + (226 - 238) * bl);
+    const b = Math.round(232 + (172 - 232) * bl);
+    root.setProperty('--lg-fill', `rgb(${r},${g},${b})`);
+    root.setProperty('--lg-sub', `rgb(${Math.max(0, r - 10)},${Math.max(0, g - 12)},${Math.max(0, b - 18)})`);
+    root.setProperty('--lg-filter', bl > 0.12 ? `drop-shadow(0 0 ${(bl * 2.2).toFixed(1)}px rgba(255,212,138,${(bl * 0.55).toFixed(2)}))` : 'none');
+    root.setProperty('--hw-shade', ((1 - ambient) * 0.42).toFixed(3));
+
+    blSlider.value = String(Math.round(bl * 100));
+    blVal.textContent = `${Math.round(bl * 100)}%`;
+    document.getElementById('dayBtn').classList.toggle('active', mode === 'day' && bl === 0);
+    document.getElementById('duskBtn').classList.toggle('active', mode === 'night' && bl >= 0.2 && bl <= 0.65);
+    document.getElementById('nightBtn').classList.toggle('active', mode === 'night' && bl > 0.65);
+  };
+
+  function svgPoint(ev) {
+    const pt = SVG.createSVGPoint();
+    pt.x = ev.clientX; pt.y = ev.clientY;
+    const ctm = SVG.getScreenCTM();
+    return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+  }
+  function controlOrigin(el) {
+    const m = (el.getAttribute('transform') || '').match(/translate\(\s*([-\d.]+)[,\s]+([-\d.]+)\s*\)/);
+    return m ? { x: Number(m[1]), y: Number(m[2]) } : { x: 0, y: 0 };
+  }
+  function nearestDetent(lx, ly) {
+    const deg = Math.atan2(lx, -ly) * 180 / Math.PI;
+    let best = 0, bestD = Infinity;
+    ANGLES.forEach((a, i) => {
+      const d = Math.abs(deg - a);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  }
+
+  function startApu() {
+    if (apuTimer) { clearTimeout(apuTimer); apuTimer = 0; }
+    apuDownAt = performance.now();
+    window.sendToSim('apu_start', 2);
+  }
+  function releaseApu() {
+    if (!apuDownAt) return;
+    const wait = Math.max(0, 220 - (performance.now() - apuDownAt));
+    apuDownAt = 0;
+    apuTimer = window.setTimeout(() => {
+      apuTimer = 0;
+      if (state.get('apu_start') === 2) window.sendToSim('apu_start', 1);
+    }, wait);
+  }
+
+  // Synthesized click audio (unlocked safely on first gesture)
+  function getAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) try { audioCtx = new Ctx(); } catch (_) {}
+    }
+    return audioCtx;
+  }
+  function playClick(kind) {
+    if (!soundOn) return;
+    const ctx = getAudio();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = kind === 'rotary' ? 'triangle' : 'square';
+    osc.frequency.setValueAtTime(kind === 'rotary' ? 480 : 920, t);
+    osc.frequency.exponentialRampToValueAtTime(kind === 'rotary' ? 190 : 310, t + 0.028);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(kind === 'rotary' ? 0.045 : 0.055, t + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t); osc.stop(t + 0.048);
+  }
+
+  // Unified pointer interaction: EVERY tap reliably moves the switch, plus full drag support
+  SVG.addEventListener('pointerdown', ev => {
+    const lblHit = ev.target.closest && ev.target.closest('.lbl-hit');
+    const el = ev.target.closest && ev.target.closest('#hardwareLayer [data-id]');
+    if (!el) return;
+    const id = el.getAttribute('data-id');
+    const c = DEF.get(id);
+    if (!c) return;
+    ev.preventDefault();
+
+    if (lblHit && c.type === 'rotary') {
+      window.sendToSim(id, Number(lblHit.getAttribute('data-target')));
+      return;
+    }
+
+    const pt = svgPoint(ev);
+    const org = controlOrigin(el);
+    const lx = pt.x - org.x;
+    const ly = pt.y - org.y;
+    const rec = { id, el, org, startX: pt.x, startY: pt.y, lastStepY: pt.y, lastStepX: pt.x, moved: false, apuHeld: false };
+
+    if (c.type === 'apu' && ly > 34) {
+      rec.apuHeld = true;
+      startApu();
+    }
+
+    pointers.set(ev.pointerId, rec);
+    try { el.setPointerCapture(ev.pointerId); } catch (_) {}
+  }, { passive: false });
+
+  SVG.addEventListener('pointermove', ev => {
+    const rec = pointers.get(ev.pointerId);
+    if (!rec) return;
+    const c = DEF.get(rec.id);
+    const pt = svgPoint(ev);
+    if (!rec.moved && Math.hypot(pt.x - rec.startX, pt.y - rec.startY) > 10) {
+      rec.moved = true;
+    }
+    if (!rec.moved) return;
+
+    const val = state.get(rec.id);
+    if (c.type === 'v2') {
+      const dy = pt.y - rec.lastStepY;
+      if (dy > 18 && val !== 1) { window.sendToSim(rec.id, 1); rec.lastStepY = pt.y; }
+      else if (dy < -18 && val !== 0) { window.sendToSim(rec.id, 0); rec.lastStepY = pt.y; }
+    } else if (c.type === 'v3') {
+      const dy = pt.y - rec.lastStepY;
+      if (dy > 26 && val < 2) { window.sendToSim(rec.id, val + 1); rec.lastStepY = pt.y; }
+      else if (dy < -26 && val > 0) { window.sendToSim(rec.id, val - 1); rec.lastStepY = pt.y; }
+    } else if (c.type === 'apu') {
+      const ly = pt.y - rec.org.y;
+      if (ly > 36 && !rec.apuHeld) { rec.apuHeld = true; startApu(); }
+      else if (ly < 24 && rec.apuHeld) { rec.apuHeld = false; releaseApu(); }
+      else if (!rec.apuHeld) {
+        if (ly < -28 && val !== 0) window.sendToSim(rec.id, 0);
+        else if (ly >= -28 && ly <= 28 && val !== 1) window.sendToSim(rec.id, 1);
+      }
+    } else if (c.type === 'h3') {
+      const dx = pt.x - rec.lastStepX;
+      if (dx > 22 && val < 1) { window.sendToSim(rec.id, val + 1); rec.lastStepX = pt.x; }
+      else if (dx < -22 && val > -1) { window.sendToSim(rec.id, val - 1); rec.lastStepX = pt.x; }
+    } else if (c.type === 'rotary') {
+      const next = nearestDetent(pt.x - rec.org.x, pt.y - rec.org.y);
+      if (next !== val) window.sendToSim(rec.id, next);
+    }
+  }, { passive: false });
+
+  function finishPointer(ev) {
+    const rec = pointers.get(ev.pointerId);
+    if (!rec) return;
+    pointers.delete(ev.pointerId);
+    try { rec.el.releasePointerCapture(ev.pointerId); } catch (_) {}
+
+    const c = DEF.get(rec.id);
+    const pt = svgPoint(ev);
+    const lx = pt.x - rec.org.x;
+    const ly = pt.y - rec.org.y;
+    const val = state.get(rec.id);
+
+    if (rec.apuHeld) {
+      releaseApu();
+      return;
+    }
+    if (rec.moved) return;
+
+    // Clean single tap ALWAYS produces an intuitive position change
+    if (c.type === 'v2') {
+      window.sendToSim(rec.id, val === 0 ? 1 : 0);
+    } else if (c.type === 'v3') {
+      if (ly < -36) window.sendToSim(rec.id, val === 0 ? 1 : 0);
+      else if (ly > 36) window.sendToSim(rec.id, val === 2 ? 1 : 2);
+      else window.sendToSim(rec.id, val === 0 ? 1 : (val === 1 ? 2 : 0));
+    } else if (c.type === 'apu') {
+      if (ly < -30) window.sendToSim(rec.id, 0);
+      else window.sendToSim(rec.id, val === 0 ? 1 : 0);
+    } else if (c.type === 'h3') {
+      if (lx < -22) window.sendToSim(rec.id, val === -1 ? 0 : -1);
+      else if (lx > 22) window.sendToSim(rec.id, val === 1 ? 0 : 1);
+      else window.sendToSim(rec.id, val === -1 ? 0 : (val === 0 ? 1 : -1));
+    } else if (c.type === 'rotary') {
+      const next = lx >= 0 ? Math.min(3, val + 1) : Math.max(0, val - 1);
+      window.sendToSim(rec.id, next === val ? (lx >= 0 ? 0 : 3) : next);
+    }
+  }
+
+  SVG.addEventListener('pointerup', finishPointer);
+  SVG.addEventListener('pointercancel', finishPointer);
+  SVG.addEventListener('lostpointercapture', finishPointer);
+
+  SVG.addEventListener('wheel', ev => {
+    const el = ev.target.closest && ev.target.closest('#hardwareLayer [data-id]');
+    if (!el) return;
+    const id = el.getAttribute('data-id');
+    const c = DEF.get(id);
+    if (!c || c.type !== 'rotary') return;
+    ev.preventDefault();
+    window.sendToSim(id, clamp(state.get(id) + (ev.deltaY > 0 ? 1 : -1), 0, 3));
+  }, { passive: false });
+
+  SVG.addEventListener('keydown', ev => {
+    const el = ev.target.closest && ev.target.closest('#hardwareLayer [data-id]');
+    if (!el) return;
+    const id = el.getAttribute('data-id');
+    const c = DEF.get(id);
+    if (!c) return;
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Enter'].includes(ev.key)) return;
+    ev.preventDefault();
+    const val = state.get(id);
+    if (c.type === 'v2') {
+      window.sendToSim(id, val === 0 ? 1 : 0);
+    } else if (c.type === 'apu' && (ev.key === 'ArrowDown' || ev.key === ' ' || ev.key === 'Enter')) {
+      startApu();
+    } else if (c.type === 'h3' || c.type === 'rotary') {
+      const dir = (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') ? -1 : 1;
+      window.sendToSim(id, clamp(val + dir, c.min, c.max));
+    } else {
+      const dir = (ev.key === 'ArrowUp' || ev.key === 'ArrowLeft') ? -1 : 1;
+      window.sendToSim(id, clamp(val + dir, c.min, c.max));
+    }
+  });
+  SVG.addEventListener('keyup', ev => {
+    const el = ev.target.closest && ev.target.closest('#hardwareLayer [data-id]');
+    if (el && el.getAttribute('data-id') === 'apu_start') releaseApu();
+  });
+
+  // Test bar controls
+  document.getElementById('dayBtn').addEventListener('click', () => window.setPanelLighting({ mode: 'day', backlight: 0, ambient: 1 }));
+  document.getElementById('duskBtn').addEventListener('click', () => window.setPanelLighting({ mode: 'night', backlight: 0.42, ambient: 0.62 }));
+  document.getElementById('nightBtn').addEventListener('click', () => window.setPanelLighting({ mode: 'night', backlight: 0.92, ambient: 0.34 }));
+  blSlider.addEventListener('input', () => {
+    const bl = Number(blSlider.value) / 100;
+    window.setPanelLighting({ mode: bl === 0 ? 'day' : 'night', backlight: bl, ambient: bl === 0 ? 1 : clamp(0.96 - bl * 0.64, 0.3, 0.96) });
+  });
+  document.getElementById('soundBtn').addEventListener('click', ev => {
+    soundOn = !soundOn;
+    const btn = ev.currentTarget;
+    btn.textContent = soundOn ? 'SOUND ON' : 'SOUND OFF';
+    btn.classList.toggle('active', soundOn);
+    btn.setAttribute('aria-pressed', String(soundOn));
+    if (soundOn) { getAudio(); playClick('toggle'); }
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (apuTimer) { clearTimeout(apuTimer); apuTimer = 0; }
+    apuDownAt = 0;
+    CONTROLS.forEach(c => { state.set(c.id, c.def); render(c.id); postBridge(c.id, c.def); });
+    READOUT.textContent = 'RESET · cold & dark defaults restored';
+  });
+  document.getElementById('collapseBtn').addEventListener('click', ev => {
+    const body = document.getElementById('tbBody');
+    const willOpen = body.hidden;
+    body.hidden = !willOpen;
+    ev.currentTarget.textContent = willOpen ? 'COLLAPSE' : 'EXPAND';
+    ev.currentTarget.setAttribute('aria-expanded', String(willOpen));
+  });
+
+  // Initial sync
+  CONTROLS.forEach(c => render(c.id));
+  window.setPanelLighting({ mode: 'day', backlight: 0, ambient: 1 });
+  if (new URLSearchParams(window.location.search).get('embed') === '1') {
+    document.body.classList.add('embed');
+  }
+})();
+</script>
+</body>
+</html>
